@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>اختبار أحكام المياه</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--c:#14532d;--cf:#14532d;--t:#eaf6ee;--a:#b8860b;--ok:#15803d;--okbg:#e6f6ea;--no:#b91c1c;--nobg:#fdeaea;--bg:#f3f5f3;--fg:#1a1a1a;--card:#fff;--line:#d6ddd7;--line2:#cfd8d1;--input:#fffdf5;--dot:#555}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c:#1d6b3e;--cf:#86d9a6;--t:#16261c;--a:#d9a62b;--ok:#4ade80;--okbg:#10281a;--no:#f87171;--nobg:#341717;--bg:#0f1511;--fg:#e8eee9;--card:#18211b;--line:#2c3a31;--line2:#33443a;--input:#241f0e;--dot:#9aa;color-scheme:dark}}
+:root[data-theme="dark"]{--c:#1d6b3e;--cf:#86d9a6;--t:#16261c;--a:#d9a62b;--ok:#4ade80;--okbg:#10281a;--no:#f87171;--nobg:#341717;--bg:#0f1511;--fg:#e8eee9;--card:#18211b;--line:#2c3a31;--line2:#33443a;--input:#241f0e;--dot:#9aa;color-scheme:dark}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Cairo,Tajawal,"Segoe UI",Tahoma,sans-serif;color:var(--fg);line-height:1.7}
+.wrap{max-width:820px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.head{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:14px;align-items:center;background:var(--t);border:2px solid var(--cf);border-radius:14px;padding:10px 16px;margin-bottom:14px}
+.head label{font-weight:800;color:var(--cf);white-space:nowrap}
+.head input{flex:1;min-width:0;border:0;border-bottom:2px dotted var(--dot);background:transparent;color:var(--fg);font:inherit;font-size:16px;padding:2px 6px;outline:0}
+.score{direction:ltr;min-width:96px;text-align:center;border:2px solid var(--cf);border-radius:10px;background:var(--card);color:var(--cf);font-weight:800;font-size:20px;padding:2px 8px}
+.bar{margin:22px 0 12px;background:var(--c);color:#fff;border-radius:10px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:18px}
+.bar small{font-weight:400;font-size:13px;opacity:.9;margin-right:8px}
+.pill{background:#fff;color:#14532d;border-radius:20px;padding:0 16px;font-size:16px;white-space:nowrap}
+.q{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.q.ok{border-color:var(--ok);background:var(--okbg)}.q.no{border-color:var(--no);background:var(--nobg)}
+.num{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--cf);color:var(--cf);font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.body{flex:1;min-width:0}
+.tfb{display:flex;gap:8px;margin-top:8px}
+.opt{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line2);border-radius:10px;padding:6px 12px;cursor:pointer;background:var(--card);margin-top:6px;transition:.15s}
+.opt:hover{border-color:var(--cf)}
+.opt input{accent-color:var(--cf);width:17px;height:17px}
+.opt:has(input:checked){border-color:var(--cf);background:var(--t);font-weight:700}
+.tfb .opt{margin:0;flex:1;justify-content:center;font-weight:700;font-size:17px}
+select{font:inherit;font-size:15px;border:2px solid var(--a);border-radius:8px;padding:2px 6px;background:var(--input);max-width:100%;margin:2px 4px;color:var(--fg)}
+.fix{margin-top:8px;font-size:14px;font-weight:700;display:none}
+.q.no .fix{display:block;color:var(--no)}
+.fix .k{color:var(--cf)}
+.btns{display:flex;gap:10px;justify-content:center;margin:24px 0 6px}
+button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:12px;padding:10px 34px;cursor:pointer;background:var(--c);color:#fff}
+button.sec{background:var(--card);color:var(--cf);border:2px solid var(--cf)}
+button:disabled{opacity:.45;cursor:default}
+.msg{text-align:center;color:var(--no);font-weight:700;min-height:26px}
+.result{display:none;text-align:center;background:var(--t);border:2px solid var(--cf);border-radius:14px;padding:16px;margin:14px 0}
+.result b{font-size:34px;color:var(--cf);direction:ltr;display:inline-block}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--no);background:var(--nobg)}
+@media(max-width:560px){.q{padding:10px}.bar{font-size:15px}}
+</style></head><body>
+<div class="wrap">
+<div class="head"><label>الاسم الكامل:</label><input id="nm" placeholder="اكتب اسمك هنا" autocomplete="off"><div class="score" id="sc">/ 40</div></div>
+<div class="result" id="res"></div>
+<div id="sent" style="text-align:center;font-weight:700;min-height:24px"></div>
+<div id="app"></div>
+<div class="msg" id="msg"></div>
+<div class="btns"><button id="go">تسليم الاختبار</button><button class="sec" id="re" style="display:none">إعادة الاختبار</button></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const TF=[
+["المياه التي ترفع الحدث وتزيل النجس سبعة، وضابطها باختصار: كل ما نزل من السماء أو نبع من الأرض.",1],
+["الماء المشمس في إناء منطبع مكروه الاستعمال لتطهير الثياب كما يكره للبدن.",0],
+["إذا غمس المتوضئ يده في ماء قليل أثناء فرض الوضوء بعد النية وقبل نية الاغتراف، صار الماء مستعملاً.",1],
+["الملح المائي إذا طُرح عمداً في الماء الطهور وكثُر يسلب الماء طهوريته.",0],
+["الماء القليل الذي تحلّه نجاسة ينجس بمجرد ملاقاة النجاسة ولو لم يتغير، إلا ما استُثني شرعاً.",1],
+["إذا تيقن المتوضئ طهارة الماء وشك في نجاسته، يجوز له الوضوء به.",1]];
+const MC=[
+["أيٌّ مما يلي يُعد من الماء الطاهر المطهر غير مكروه الاستعمال؟",["الماء الشديد السخونة.","الماء المطلق العاري عن كل قيد يغير طهوريته.","ماء الورد الذي تغير لونه وريحه تغيراً فاحشاً."],1],
+["ما حكم الماء القليل الذي استُعمل في فرض الوضوء أو الغسل ولم يتغير؟",["طهور يرفع الحدث.","طاهر في نفسه غير مطهر لغيره.","مكروه مع كونه مطهراً."],1],
+["ما مقدار القلتين تقريباً؟",["نحو خمس تنكات أو ما يقارب مئة لتر.","نحو عشرة تنكات وثلث تنكة.","نحو ثلاث تنكات وحوالي 60 لتراً."],1],
+["أيٌّ مما يلي لا يسلب الماء طهوريته إذا اختلط به أو وقع فيه؟",["الصابون.","الملح الصخري.","ورق الشجر."],2],
+["يستثنى من النجاسات التي تنجس الماء القليل:",["الدم المسفوح.","ميتة لا دم لها.","الخمر."],1],
+["إذا اشتبه على شخص ماءان (طاهر ونجس) ولم يجد علامة للترجيح، فتوضأ من أحدهما من غير اجتهاد ثم بان أنه طاهر، فما حكم وضوئه؟",["صحيح ومجزئ.","لا يصح لأنه لم يجتهد.","مكروه مع الصحة."],1]];
+const W5=["ماء المطر","ماء البحر","ماء النهر","ماء البئر","ماء العين","ماء الثلج","ماء البرد"];
+const FB=[
+{t:"إذا تغير الماء بطول المكث أو بما يتعذر صونه عنه كالطحلب أو ما في قعره من أملاح ومعادن، فإنه يبقى على {}",
+ b:[[["طهوريته","نجاسته","كراهته","استعماله"],["طهوريته"]]]},
+{t:"الأوصاف الثلاثة التي يُحكم بنجاسة الماء الكثير بتغير أحدها هي: {}، و{}، و{}",
+ b:Array(3).fill([["اللون","الطعم","الريح","الحجم","الحرارة"],["اللون","الطعم","الريح"]]),d:1},
+{t:"من الطاهرات التي لا تسلب الماء طهوريته إذا اختلطت به: {}، و{}",
+ b:Array(2).fill([["ورق الشجر","الملح المائي","الصابون","الملح الصخري","ماء الورد"],["ورق الشجر","الملح المائي"]]),d:1},
+{t:"اذكر مثالاً عن الماء المتنجس: {}",
+ b:[[["ماء قليل وقع فيه بول","ماء قليل وقعت فيه قطرة خمر","ماء البحر","ماء تغير بطول المكث","ماء كثير لم يتغير"],["ماء قليل وقع فيه بول","ماء قليل وقعت فيه قطرة خمر"]]]},
+{t:"من المياه السبعة التي يصح بها التطهير: {}، و{}",
+ b:Array(2).fill([W5.concat(["ماء الورد","ماء مستعمل","ماء متنجس"]),W5]),d:1}];
+const el=function(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+const app=document.getElementById('app');
+const bar=function(t,s,m){app.append(el('<div class="bar"><span>'+t+'<small>'+s+'</small></span><span class="pill">'+m+'</span></div>'))};
+bar("السؤال الأول: صح أم خطأ؟","(كل عبارة علامتان)",12);
+TF.forEach(function(q,i){app.append(el('<div class="q" data-k="tf'+i+'"><div class="num">'+(i+1)+'</div><div class="body">'+q[0]+'<div class="tfb"><label class="opt"><input type="radio" name="tf'+i+'" value="1">صح ✓</label><label class="opt"><input type="radio" name="tf'+i+'" value="0">خطأ ✗</label></div><div class="fix"></div></div></div>'))});
+bar("السؤال الثاني: اختر الإجابة الصحيحة","(كل فقرة 3 علامات)",18);
+MC.forEach(function(q,i){app.append(el('<div class="q" data-k="mc'+i+'"><div class="num">'+(i+1)+'</div><div class="body">'+q[0]+'<div>'+q[1].map(function(o,j){return '<label class="opt"><input type="radio" name="mc'+i+'" value="'+j+'">'+"أبج"[j]+') '+o+'</label>'}).join("")+'</div><div class="fix"></div></div></div>'))});
+bar("السؤال الثالث: أكمل الفراغات (اختر من القوائم)","(كل فقرة علامتان)",10);
+FB.forEach(function(q,i){let n=0;const h=q.t.replace(/\{\}/g,function(){const b=q.b[n];return '<select data-q="'+i+'" data-b="'+(n++)+'"><option value="">— اختر —</option>'+b[0].map(function(o){return '<option>'+o+'</option>'}).join("")+'</select>'});
+app.append(el('<div class="q" data-k="fb'+i+'"><div class="num">'+(i+1)+'</div><div class="body">'+h+'<div class="fix"></div></div></div>'))});
+const Q=function(k){return document.querySelector('[data-k="'+k+'"]')};
+function answered(){let miss=0;
+TF.forEach(function(_,i){if(!document.querySelector('input[name=tf'+i+']:checked'))miss++});
+MC.forEach(function(_,i){if(!document.querySelector('input[name=mc'+i+']:checked'))miss++});
+document.querySelectorAll('select').forEach(function(s){if(!s.value)miss++});return miss}
+function mark(k,ok,fix){const q=Q(k);q.classList.add(ok?'ok':'no');q.querySelector('.fix').innerHTML=fix}
+const FB_CFG={apiKey:"AIzaSyBLNGcXdMsDOSIZ37gvAj1MAPlAVXRia9c",authDomain:"sa3ati-hours-2611.firebaseapp.com",projectId:"sa3ati-hours-2611",storageBucket:"sa3ati-hours-2611.firebasestorage.app",messagingSenderId:"747238656482",appId:"1:747238656482:web:5d9d9f2bfd67b15ff5d1bb"};
+const COL="water_exam_results";
+let DB=null;try{firebase.initializeApp(FB_CFG);DB=firebase.firestore()}catch(e){}
+function collect(){return{tf:TF.map(function(_,i){const c=document.querySelector('input[name=tf'+i+']:checked');return c?+c.value:-1}),mc:MC.map(function(_,i){const c=document.querySelector('input[name=mc'+i+']:checked');return c?+c.value:-1}),fb:FB.map(function(_,i){return [].slice.call(document.querySelectorAll('select[data-q="'+i+'"]')).map(function(s){return s.value})}).map(function(a,i){return a.join('|')})}}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function setStatus(t,bad){const s=document.getElementById('sent');s.textContent=t;s.style.color=bad?'var(--no)':'var(--cf)'}
+function send(t){const p={name:document.getElementById('nm').value.trim().slice(0,80),score:t,answers:collect(),ts:firebase.firestore.FieldValue.serverTimestamp(),v:1};
+ setStatus('جارٍ إرسال نتيجتك للمعلم…');
+ const tm=new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},15000)});
+ Promise.race([DB.collection(COL).add(p),tm]).then(function(){lsSet('waterExamDone',document.getElementById('nm').value.trim()+' — '+t);setStatus('تم إرسال نتيجتك إلى المعلم ✓')}).catch(function(){setStatus('تعذّر إرسال النتيجة. تأكد من الاتصال بالإنترنت ثم اضغط «إعادة الإرسال».',true);const b=document.getElementById('re');b.textContent='إعادة الإرسال';b.style.display='';b.onclick=function(){b.style.display='none';send(t)}})}
+let done=false;
+function grade(){let total=0;
+TF.forEach(function(q,i){const c=document.querySelector('input[name=tf'+i+']:checked');const ok=c&&+c.value===q[1];if(ok)total+=2;
+ mark('tf'+i,ok,ok?'':'الإجابة الصحيحة: <span class="k">'+(q[1]?'صح':'خطأ')+'</span>')});
+MC.forEach(function(q,i){const c=document.querySelector('input[name=mc'+i+']:checked');const ok=c&&+c.value===q[2];if(ok)total+=3;
+ Q('mc'+i).querySelectorAll('.opt').forEach(function(o,j){if(j===q[2])o.classList.add('right');else if(c&&+c.value===j)o.classList.add('wrong')});
+ mark('mc'+i,ok,ok?'':'الإجابة الصحيحة: <span class="k">'+"أبج"[q[2]]+') '+q[1][q[2]]+'</span>')});
+FB.forEach(function(q,i){const sels=[].slice.call(document.querySelectorAll('select[data-q="'+i+'"]'));const vals=sels.map(function(s){return s.value});
+ let ok=sels.every(function(s,n){return q.b[n][1].indexOf(s.value)>=0});if(ok&&q.d)ok=new Set(vals).size===vals.length;
+ if(ok)total+=2;
+ sels.forEach(function(s,n){s.style.borderColor=q.b[n][1].indexOf(s.value)>=0?'var(--ok)':'var(--no)'});
+ const ans=q.d?'أي '+q.b.length+' من: <span class="k">'+q.b[0][1].join('، ')+'</span>':'<span class="k">'+q.b[0][1].join(' أو ')+'</span>';
+ mark('fb'+i,ok,ok?'':'الإجابة الصحيحة: '+ans)});
+return total}
+document.getElementById('go').onclick=function(){if(done)return;const m=answered();const msg=document.getElementById('msg');
+ if(!document.getElementById('nm').value.trim()){msg.textContent='اكتب اسمك الكامل أولاً.';document.getElementById('nm').focus();return}
+ if(m){msg.textContent='بقي '+m+' سؤال/فراغ دون إجابة — أجب عنها قبل التسليم.';return}
+ msg.textContent='';const t=grade();done=true;send(t);
+ document.querySelectorAll('input[type=radio],select').forEach(function(x){x.disabled=true});
+ document.getElementById('sc').textContent=t+' / 40';
+ const r=document.getElementById('res');r.style.display='block';r.innerHTML='<div>'+document.getElementById('nm').value.trim()+'</div><b>'+t+' من 40</b><div>'+(t>=36?'ممتاز! 🌟':t>=28?'جيد جداً، أحسنت':t>=20?'جيد، راجع الأخطاء الموضحة أدناه':'راجع الدرس وحاول مرة أخرى')+'</div>';
+ document.getElementById('go').disabled=true;scrollTo({top:0,behavior:'smooth'})};
+
+</script>
+</body></html>

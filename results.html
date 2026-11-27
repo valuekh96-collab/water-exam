@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>نتائج اختبار أحكام المياه</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--c:#14532d;--cf:#14532d;--t:#eaf6ee;--bg:#f3f5f3;--fg:#1a1a1a;--card:#fff;--line:#d6ddd7;--ok:#15803d;--no:#b91c1c;--a:#b8860b}
+@media (prefers-color-scheme: dark){:root{--c:#1d6b3e;--cf:#86d9a6;--t:#16261c;--bg:#0f1511;--fg:#e8eee9;--card:#18211b;--line:#2c3a31;--ok:#4ade80;--no:#f87171;--a:#d9a62b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Cairo,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:22px;color:var(--cf);margin:6px 0 14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+input[type=email],input[type=password],input[type=search]{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 18px;cursor:pointer;background:var(--c);color:#fff}
+button.sec{background:var(--card);color:var(--cf);border:1.5px solid var(--cf)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--t);border:1.5px solid var(--cf);border-radius:12px;padding:8px 12px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--cf)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--c);color:#fff;padding:6px 10px;text-align:right;white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n{white-space:normal}
+.s{font-weight:800}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:var(--cf)}
+.err{color:var(--no);font-weight:700}
+code{direction:ltr;display:inline-block;background:var(--t);padding:2px 8px;border-radius:6px;user-select:all}
+</style></head><body><div class="wrap">
+<h1>نتائج اختبار أحكام المياه</h1>
+<div id="login" class="card" hidden>
+<p>سجّل الدخول بحسابك (المعلم) لعرض النتائج.</p>
+<div class="row"><input id="em" type="email" placeholder="البريد الإلكتروني" style="flex:1;min-width:200px" autocomplete="username"><input id="pw" type="password" placeholder="كلمة المرور" style="flex:1;min-width:200px" autocomplete="current-password"><button id="in">دخول</button></div>
+<p id="lerr" class="err"></p></div>
+<div id="denied" class="card" hidden><p class="err">هذا الحساب غير مخوّل بعرض النتائج.</p><p>المعرّف: <code id="uid"></code></p><button class="sec" id="out1">تسجيل الخروج</button></div>
+<div id="main" hidden>
+<div class="stats" id="stats"></div>
+<div class="card"><div class="row"><input id="q" type="search" placeholder="بحث بالاسم" style="flex:1;min-width:180px"><button id="csv">تصدير CSV (إكسل)</button><button class="sec" id="out">تسجيل الخروج</button></div></div>
+<div class="card"><b>نسبة الإجابة الصحيحة لكل سؤال</b><div class="tw"><table id="qs"></table></div></div>
+<div class="card tw"><table id="tb"></table></div>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBLNGcXdMsDOSIZ37gvAj1MAPlAVXRia9c",authDomain:"sa3ati-hours-2611.firebaseapp.com",projectId:"sa3ati-hours-2611",appId:"1:747238656482:web:5d9d9f2bfd67b15ff5d1bb"});
+const auth=firebase.auth(),db=firebase.firestore(),COL="water_exam_results";
+const KT=[1,0,1,0,1,1],KM=[1,1,1,2,1,1];
+const W5=["ماء المطر","ماء البحر","ماء النهر","ماء البئر","ماء العين","ماء الثلج","ماء البرد"];
+const KF=[{v:[["طهوريته"]],d:0},{v:Array(3).fill(["اللون","الطعم","الريح"]),d:1},{v:Array(2).fill(["ورق الشجر","الملح المائي"]),d:1},{v:[["ماء قليل وقع فيه بول","ماء قليل وقعت فيه قطرة خمر"]],d:0},{v:Array(2).fill(W5),d:1}];
+const $=id=>document.getElementById(id);
+function mark(a){const r={tf:[],mc:[],fb:[],s:[0,0,0]};
+ KT.forEach((k,i)=>{const ok=a.tf&&a.tf[i]===k;r.tf.push(ok);if(ok)r.s[0]+=2});
+ KM.forEach((k,i)=>{const ok=a.mc&&a.mc[i]===k;r.mc.push(ok);if(ok)r.s[1]+=3});
+ KF.forEach((k,i)=>{const vs=((a.fb&&a.fb[i])||"").split("|");let ok=vs.length===k.v.length&&vs.every((x,n)=>k.v[n].indexOf(x)>=0);if(ok&&k.d)ok=new Set(vs).size===vs.length;r.fb.push(ok);if(ok)r.s[2]+=2});
+ r.t=r.s[0]+r.s[1]+r.s[2];return r}
+let rows=[];
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmt(d){return d?d.toLocaleString("ar",{dateStyle:"short",timeStyle:"short"}):"—"}
+function render(){
+ const q=$("q").value.trim();const L=rows.filter(r=>!q||r.name.indexOf(q)>=0);
+ const n=rows.length,ts=rows.map(r=>r.m.t);
+ $("stats").innerHTML=[["المتقدمون",n],["المتوسط",n?(ts.reduce((a,b)=>a+b,0)/n).toFixed(1):"—"],["الأعلى",n?Math.max.apply(0,ts):"—"],["الأدنى",n?Math.min.apply(0,ts):"—"]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join("");
+ const names=[];KT.forEach((_,i)=>names.push(["صح وخطأ "+(i+1),rows.filter(r=>r.m.tf[i]).length]));KM.forEach((_,i)=>names.push(["اختيار "+(i+1),rows.filter(r=>r.m.mc[i]).length]));KF.forEach((_,i)=>names.push(["فراغات "+(i+1),rows.filter(r=>r.m.fb[i]).length]));
+ $("qs").innerHTML=names.map(x=>{const p=n?Math.round(100*x[1]/n):0;return `<tr><td>${x[0]}</td><td style="width:60%"><div class="bar"><i style="width:${p}%"></i></div></td><td>${p}%</td></tr>`}).join("");
+ $("tb").innerHTML="<tr><th>#</th><th>الاسم</th><th>الدرجة / 40</th><th>صح وخطأ /12</th><th>اختيار /18</th><th>فراغات /10</th><th>الوقت</th></tr>"+L.map((r,i)=>`<tr><td>${i+1}</td><td class="n">${esc(r.name)}</td><td class="s">${r.m.t}</td><td>${r.m.s[0]}</td><td>${r.m.s[1]}</td><td>${r.m.s[2]}</td><td>${fmt(r.d)}</td></tr>`).join("")}
+$("q").oninput=render;
+$("csv").onclick=()=>{const L=["الاسم,الدرجة من 40,صح وخطأ من 12,اختيار من 18,فراغات من 10,الوقت"].concat(rows.map(r=>[`"${r.name.replace(/"/g,'""')}"`,r.m.t,r.m.s[0],r.m.s[1],r.m.s[2],`"${fmt(r.d)}"`].join(",")));
+ const b=new Blob(["﻿"+L.join("\r\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="water-exam-results.csv";a.click()};
+$("in").onclick=()=>{$("lerr").textContent="";auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(()=>{$("lerr").textContent="بيانات الدخول غير صحيحة."})};
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("in").click()};
+$("out").onclick=$("out1").onclick=()=>auth.signOut();
+let un=null;
+auth.onAuthStateChanged(u=>{if(un){un();un=null}$("login").hidden=!!u;$("main").hidden=true;$("denied").hidden=true;if(!u)return;
+ un=db.collection(COL).orderBy("ts","desc").onSnapshot(s=>{$("main").hidden=false;$("denied").hidden=true;rows=s.docs.map(d=>{const x=d.data();return{name:x.name||"",d:x.ts?x.ts.toDate():null,m:mark(x.answers||{})}});render()},()=>{$("main").hidden=true;$("denied").hidden=false;$("uid").textContent=u.uid})});
+</script></body></html>
