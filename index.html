@@ -78,6 +78,7 @@ const FB=[
  b:[[["ماء قليل وقع فيه بول","ماء قليل وقعت فيه قطرة خمر","ماء البحر","ماء تغير بطول المكث","ماء كثير لم يتغير"],["ماء قليل وقع فيه بول","ماء قليل وقعت فيه قطرة خمر"]]]},
 {t:"من المياه السبعة التي يصح بها التطهير: {}، و{}",
  b:Array(2).fill([W5.concat(["ماء الورد","ماء مستعمل","ماء متنجس"]),W5]),d:1}];
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
 const el=function(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
 const app=document.getElementById('app');
 const bar=function(t,s,m){app.append(el('<div class="bar"><span>'+t+'<small>'+s+'</small></span><span class="pill">'+m+'</span></div>'))};
@@ -86,7 +87,7 @@ TF.forEach(function(q,i){app.append(el('<div class="q" data-k="tf'+i+'"><div cla
 bar("السؤال الثاني: اختر الإجابة الصحيحة","(كل فقرة 3 علامات)",18);
 MC.forEach(function(q,i){app.append(el('<div class="q" data-k="mc'+i+'"><div class="num">'+(i+1)+'</div><div class="body">'+q[0]+'<div>'+q[1].map(function(o,j){return '<label class="opt"><input type="radio" name="mc'+i+'" value="'+j+'">'+"أبج"[j]+') '+o+'</label>'}).join("")+'</div><div class="fix"></div></div></div>'))});
 bar("السؤال الثالث: أكمل الفراغات (اختر من القوائم)","(كل فقرة علامتان)",10);
-FB.forEach(function(q,i){let n=0;const h=q.t.replace(/\{\}/g,function(){const b=q.b[n];return '<select data-q="'+i+'" data-b="'+(n++)+'"><option value="">— اختر —</option>'+b[0].map(function(o){return '<option>'+o+'</option>'}).join("")+'</select>'});
+FB.forEach(function(q,i){let n=0;const h=q.t.replace(/\{\}/g,function(){const b=q.b[n];return '<select data-q="'+i+'" data-b="'+(n++)+'"><option value="">— اختر —</option>'+shuf(b[0]).map(function(o){return '<option>'+o+'</option>'}).join("")+'</select>'});
 app.append(el('<div class="q" data-k="fb'+i+'"><div class="num">'+(i+1)+'</div><div class="body">'+h+'<div class="fix"></div></div></div>'))});
 const Q=function(k){return document.querySelector('[data-k="'+k+'"]')};
 function answered(){let miss=0;
